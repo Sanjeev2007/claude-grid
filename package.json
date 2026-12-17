@@ -1,7 +1,7 @@
 {
   "name": "claude-terminals",
-  "displayName": "Codex Grid",
-  "description": "Launch preset grids of Codex or Claude Code terminals in the editor area.",
+  "displayName": "Agent Grid",
+  "description": "Launch, tile and track grids of Claude Code and Codex terminals.",
   "version": "0.0.1",
   "publisher": "local",
   "private": true,
@@ -14,45 +14,82 @@
   ],
   "main": "./extension.js",
   "activationEvents": [
-    "onStartupFinished"
+    "onStartupFinished",
+    "onWebviewPanel:claudeTerminals.reader"
   ],
   "enabledApiProposals": [
     "terminalDataWriteEvent"
   ],
   "contributes": {
+    "keybindings": [
+      {
+        "command": "claudeTerminals.quickLaunch",
+        "key": "ctrl+shift+alt+n",
+        "mac": "ctrl+cmd+n"
+      }
+    ],
     "commands": [
       {
         "command": "claudeTerminals.openPreset",
-        "title": "Codex Grid: Open Preset…",
-        "category": "Codex Grid"
+        "title": "Agent Grid: Open Preset…",
+        "category": "Agent Grid"
       },
       {
         "command": "claudeTerminals.closeAll",
-        "title": "Codex Grid: Close All Terminals",
-        "category": "Codex Grid"
+        "title": "Agent Grid: Close All Terminals",
+        "category": "Agent Grid"
+      },
+      {
+        "command": "claudeTerminals.quickLaunch",
+        "title": "Agent Grid: Quick Launch Last-Used Agent",
+        "category": "Agent Grid"
       },
       {
         "command": "claudeTerminals.addTerminal",
-        "title": "Codex Grid: Add One Terminal",
-        "category": "Codex Grid",
+        "title": "Agent Grid: Add One Terminal",
+        "category": "Agent Grid",
         "icon": "$(add)"
       },
       {
         "command": "claudeTerminals.rearrange",
-        "title": "Codex Grid: Rearrange Into Grid",
-        "category": "Codex Grid"
+        "title": "Agent Grid: Rearrange Into Grid",
+        "category": "Agent Grid",
+        "icon": "$(layout)"
       },
       {
         "command": "claudeTerminals.rearrangeAll",
-        "title": "Codex Grid: Grid All Editor Tabs",
-        "category": "Codex Grid"
+        "title": "Agent Grid: Grid All Editor Tabs",
+        "category": "Agent Grid"
+      },
+      {
+        "command": "claudeTerminals.running.reveal",
+        "title": "Show Terminal",
+        "category": "Agent Grid"
+      },
+      {
+        "command": "claudeTerminals.running.close",
+        "title": "Close Terminal",
+        "category": "Agent Grid",
+        "icon": "$(close)"
+      },
+      {
+        "command": "claudeTerminals.running.showAll",
+        "title": "Show Agents From All Projects",
+        "category": "Agent Grid",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "claudeTerminals.running.showProject",
+        "title": "Show Agents From This Project",
+        "category": "Agent Grid",
+        "icon": "$(root-folder)"
       }
     ],
     "viewsContainers": {
       "activitybar": [
         {
           "id": "claudeTerminals",
-          "title": "Codex Grid",
+          "title": "Agent Grid",
           "icon": "media/icon.svg"
         }
       ]
@@ -62,7 +99,13 @@
         {
           "id": "claudeTerminals.presetsView",
           "name": "Presets",
-          "type": "webview"
+          "type": "webview",
+          "initialSize": 2
+        },
+        {
+          "id": "claudeTerminals.runningView",
+          "name": "Running",
+          "initialSize": 3
         }
       ]
     },
@@ -72,11 +115,56 @@
           "command": "claudeTerminals.addTerminal",
           "when": "view == claudeTerminals.presetsView",
           "group": "navigation"
+        },
+        {
+          "command": "claudeTerminals.running.showAll",
+          "when": "view == claudeTerminals.runningView && claudeTerminals.runningScope != all",
+          "group": "navigation@1"
+        },
+        {
+          "command": "claudeTerminals.running.showProject",
+          "when": "view == claudeTerminals.runningView && claudeTerminals.runningScope == all",
+          "group": "navigation@1"
+        },
+        {
+          "command": "claudeTerminals.rearrange",
+          "when": "view == claudeTerminals.runningView",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "claudeTerminals.running.close",
+          "when": "view == claudeTerminals.runningView && viewItem == runningAgent",
+          "group": "inline"
+        },
+        {
+          "command": "claudeTerminals.running.close",
+          "when": "view == claudeTerminals.runningView && viewItem == runningAgent",
+          "group": "1_close"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "claudeTerminals.running.reveal",
+          "when": "false"
+        },
+        {
+          "command": "claudeTerminals.running.close",
+          "when": "false"
+        },
+        {
+          "command": "claudeTerminals.running.showAll",
+          "when": "false"
+        },
+        {
+          "command": "claudeTerminals.running.showProject",
+          "when": "false"
         }
       ]
     },
     "configuration": {
-      "title": "Codex Grid",
+      "title": "Agent Grid",
       "properties": {
         "claudeTerminals.agent": {
           "type": "string",
@@ -103,8 +191,13 @@
         },
         "claudeTerminals.launchStaggerMs": {
           "type": "number",
-          "default": 800,
-          "description": "Delay (ms) between starting each agent command. Staggering avoids multiple sessions racing to refresh auth at once. Set to 0 to launch them simultaneously."
+          "default": 300,
+          "description": "Delay (ms) between starting each `claude` command after the first, so several sessions don't race to refresh the OAuth token at once. The first terminal (and any non-Claude agent) starts immediately. Set to 0 to launch them simultaneously."
+        },
+        "claudeTerminals.diagnostics": {
+          "type": "boolean",
+          "default": false,
+          "description": "Log launch timing (terminal created, shell integration ready, command dispatched) to the \"Agent Grid\" output channel."
         },
         "claudeTerminals.maxColumns": {
           "type": "number",
@@ -133,11 +226,35 @@
           "default": false,
           "description": "Only send finish notifications when the VS Code window is not focused, so you aren't pinged while actively watching the grid. Off by default (notify regardless of focus)."
         },
+        "claudeTerminals.notifyMinSeconds": {
+          "type": "number",
+          "default": 60,
+          "minimum": 0,
+          "description": "Only alert (sound and banner) for turns that have run at least this many seconds. Quicker turns finish silently; if an agent needs your input sooner, the alert waits until this mark and is skipped if you've already answered. 0 alerts every time."
+        },
         "claudeTerminals.notifyCooldownMs": {
           "type": "number",
           "default": 4000,
           "minimum": 0,
-          "description": "Minimum time (ms) between finish notifications from the same terminal, so a burst of bells or a TUI repaint collapses into a single banner."
+          "description": "Minimum time (ms) between notifications (banner and sound) of the same kind from the same terminal, so a burst of bells or a TUI repaint collapses into a single banner."
+        },
+        "claudeTerminals.sound": {
+          "type": "string",
+          "enum": ["on", "off"],
+          "default": "on",
+          "description": "Play a sound when an agent finishes a turn or needs your input. Plays even while the window is focused, unless that agent's own tab is the one in front of you. Uses the same per-terminal cooldown as banners."
+        },
+        "claudeTerminals.soundDone": {
+          "type": "string",
+          "enum": ["default", "Basso", "Blow", "Bottle", "Frog", "Funk", "Glass", "Hero", "Morse", "Ping", "Pop", "Purr", "Sosumi", "Submarine", "Tink"],
+          "default": "default",
+          "description": "Sound when an agent finishes. \"default\" is the bundled soft low falling tone; the other names are macOS system sounds (macOS only; elsewhere the bundled sound plays)."
+        },
+        "claudeTerminals.soundNeedsInput": {
+          "type": "string",
+          "enum": ["default", "Basso", "Blow", "Bottle", "Frog", "Funk", "Glass", "Hero", "Morse", "Ping", "Pop", "Purr", "Sosumi", "Submarine", "Tink"],
+          "default": "default",
+          "description": "Sound when an agent needs your input (a permission prompt or question). \"default\" is the bundled rising two-note chime; the other names are macOS system sounds (macOS only; elsewhere the bundled sound plays)."
         },
         "claudeTerminals.presets": {
           "type": "array",
@@ -147,11 +264,7 @@
             { "name": "3 Agents", "count": 3 },
             { "name": "4 Agents", "count": 4 },
             { "name": "5 Agents", "count": 5 },
-            { "name": "6 Agents", "count": 6 },
-            { "name": "7 Agents", "count": 7 },
-            { "name": "8 Agents", "count": 8 },
-            { "name": "9 Agents", "count": 9 },
-            { "name": "10 Agents", "count": 10 }
+            { "name": "6 Agents", "count": 6 }
           ],
           "items": {
             "type": "object",
