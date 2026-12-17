@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src {{cspSource}}; script-src 'nonce-{{nonce}}'; font-src {{cspSource}}; img-src {{cspSource}} data:;">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{{cssUri}}">
+  <title>Claude</title>
+</head>
+<body>
+  <div class="tile">
+    <header class="tab">
+      <b class="name" id="name">Claude</b>
+      <button type="button" class="termbtn" id="termbtn" title="Show the real terminal" aria-label="Show the real terminal">&gt;_</button>
+      <span class="pill starting" id="pill" role="status" aria-live="polite"><span class="pill-text">Starting</span></span>
+    </header>
+
+    <div class="feed-wrap">
+      <main class="feed" id="feed" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation" tabindex="0">
+        <div class="items" id="items"></div>
+        <div class="pending" id="pending"></div>
+        <div class="working" id="working" hidden><span class="working-text">Working</span></div>
+      </main>
+      <button type="button" class="jump" id="jump" hidden>&#8595; New messages</button>
+    </div>
+
+    <div class="banner" id="banner" hidden>
+      <span class="banner-text"><strong>Needs you.</strong> Claude is waiting on a prompt in the terminal.</span>
+      <button type="button" class="banner-btn" id="banner-btn">Open terminal</button>
+    </div>
+
+    <div class="composer">
+      <div class="ac" id="ac" role="listbox" aria-label="Slash commands" hidden></div>
+      <div class="input">
+        <textarea id="input" rows="1" placeholder="Message Claude…" aria-label="Message Claude"
+          role="combobox" aria-autocomplete="list" aria-controls="ac" aria-expanded="false"
+          spellcheck="true"></textarea>
+        <button type="button" class="send" id="send" disabled>Send</button>
+      </div>
+      <div class="mode" id="mode">Enter to send · Shift+Enter for a new line · / for commands</div>
+    </div>
+  </div>
+
+  <script nonce="{{nonce}}" src="{{vendorUri}}"></script>
+  <script nonce="{{nonce}}" src="{{jsUri}}"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!-- Reference source for the notifier app icon (AppIcon.icns). The PNGs are
+     drawn by make-icon.swift with the same geometry; keep the two in sync. -->
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2F3A"/>
+      <stop offset="1" stop-color="#111318"/>
+    </linearGradient>
+  </defs>
+  <!-- macOS icon grid: 824px body, 100px margin, ~22.5% corner radius -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <rect x="100.5" y="100.5" width="823" height="823" rx="184.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.10"/>
+  <!-- Mark: media/icon.svg geometry (24 units) scaled to 520px, centred: origin 252, scale 21.667 -->
+  <g transform="translate(252 252) scale(21.6667)" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8.5 2.75 H19.25 A2 2 0 0 1 21.25 4.75 V14.5" stroke="#ECEFF4"/>
+    <path d="M5.5 5.75 H16.25 A2 2 0 0 1 18.25 7.75 V17.5" stroke="#ECEFF4"/>
+    <rect x="2.75" y="8.75" width="12.5" height="12.5" rx="2" stroke="#ECEFF4"/>
+    <path d="M5.75 12.75 L8 15 L5.75 17.25" stroke="#8FA8FF"/>
+    <path d="M9.5 17.5 H12" stroke="#8FA8FF"/>
+  </g>
+</svg>

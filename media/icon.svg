@@ -1,7 +1,8 @@
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect x="2.75" y="4" width="18.5" height="16" rx="2" stroke="currentColor" stroke-width="1.4"/>
-  <line x1="2.75" y1="8.25" x2="21.25" y2="8.25" stroke="currentColor" stroke-width="1.4"/>
-  <circle cx="5.6" cy="6.1" r="0.75" fill="currentColor"/>
-  <path d="M6.5 12.25 L9.25 14.5 L6.5 16.75" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="10.75" y1="16.9" x2="15.25" y2="16.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Agent Grid mark: a stack of three terminal windows, the front one showing a >_ prompt. -->
+  <path d="M8.5 2.75 H19.25 A2 2 0 0 1 21.25 4.75 V14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M5.5 5.75 H16.25 A2 2 0 0 1 18.25 7.75 V17.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  <rect x="2.75" y="8.75" width="12.5" height="12.5" rx="2" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M5.75 12.75 L8 15 L5.75 17.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9.5 17.5 H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
 </svg>
